@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://libraniumtech.com.br/conta-essa-ricardo/sitemap.xml
