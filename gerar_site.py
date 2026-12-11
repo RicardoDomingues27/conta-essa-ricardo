@@ -112,9 +112,10 @@ h2{font-size:24px;margin:40px 0 8px;color:var(--amarelo)}
 h3{font-size:20px;margin:30px 0 6px}
 .meta{color:var(--suave);font-size:14px;margin-bottom:18px}
 .lede{font-size:19px;color:var(--tinta)}
-.video{position:relative;aspect-ratio:16/9;margin:22px 0;border-radius:16px;overflow:hidden;background:#000;border:2px solid var(--borda)}
-.video iframe,.video img{height:100%;position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.video{display:block;color:var(--tinta);text-decoration:none;position:relative;aspect-ratio:16/9;margin:22px 0;border-radius:16px;overflow:hidden;background:#000;border:2px solid var(--borda)}
+.video img{height:100%;position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
 .video .aviso{position:absolute;left:0;right:0;bottom:0;background:rgba(20,10,38,.88);padding:10px 14px;font-weight:700}
+.video .play{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;background:#ff0033;color:#fff;font-weight:900;border-radius:999px;padding:11px 24px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 .previa{background:#5b1d9c;border:2px dashed var(--amarelo);padding:10px 14px;border-radius:12px;margin:16px 0;font-weight:700}
 .item{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:6px 20px 14px;margin:18px 0}
 .item h3{margin-top:14px}.item h3 span{display:inline-block;background:var(--amarelo);color:#2a1050;border-radius:999px;min-width:34px;text-align:center;padding:0 8px;margin-right:8px;font-weight:900}
@@ -188,10 +189,13 @@ for p in visiveis:
         itens_html.append(f'<section class="item" id="c{i}"><h3><span>{i}</span>{e(tit)}</h3>{im}' + ''.join(f'<p>{e(t)}</p>' for t in g['corpo']) + '</section>')
     indice = ''.join(f'<li><a href="#c{i}">{e(re.sub(r"[.!]+$", "", g["titulo"]))}</a></li>' for i, g in enumerate(grupos, 1))
     if p['yt'] and p['pub']:
-        video = f'<div class="video"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/{p["yt"]}" title="{e(p["h1"])}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
-        # antes das 18h do dia da estreia o video ainda esta privado: mostra a capa com o aviso
-        video += (f'<script>if(Date.now()<Date.parse("{p["data"]}T18:00:00-03:00"))'
-                  f"document.querySelector('.video').innerHTML='<img src=\"capa.webp\" alt=\"\"><div class=\"aviso\">▶ O vídeo estreia hoje, às 18h, no canal Conta Essa, Ricardo.</div>'</script>")
+        # nao toca no site: o clique abre o YouTube, onde a pessoa ja esta logada
+        url = f'https://www.youtube.com/watch?v={p["yt"]}'
+        video = (f'<a class="video" href="{url}" target="_blank" rel="noopener" aria-label="Assistir no YouTube">'
+                 f'<img src="capa.webp" alt="{e(p["h1"])}"><span class="play">▶ Assistir no YouTube</span></a>')
+        # antes das 18h do dia da estreia o video ainda esta privado: capa com aviso, sem link
+        video += (f'<script>if(Date.now()<Date.parse("{p["data"]}T18:00:00-03:00")){{var v=document.querySelector(".video");v.removeAttribute("href");'
+                  f'v.querySelector(".play").className="aviso";v.querySelector(".aviso").textContent="▶ O vídeo estreia hoje, às 18h, no canal Conta Essa, Ricardo."}}</script>')
     elif p['yt']:
         video = f'<div class="video"><img src="capa.webp" alt="{e(p["h1"])}"><div class="aviso">▶ O vídeo estreia em {pt_data(p["data"])}, às 18h, no canal Conta Essa, Ricardo.</div></div>'
     else:
