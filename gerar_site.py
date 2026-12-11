@@ -189,6 +189,9 @@ for p in visiveis:
     indice = ''.join(f'<li><a href="#c{i}">{e(re.sub(r"[.!]+$", "", g["titulo"]))}</a></li>' for i, g in enumerate(grupos, 1))
     if p['yt'] and p['pub']:
         video = f'<div class="video"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/{p["yt"]}" title="{e(p["h1"])}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
+        # antes das 18h do dia da estreia o video ainda esta privado: mostra a capa com o aviso
+        video += (f'<script>if(Date.now()<Date.parse("{p["data"]}T18:00:00-03:00"))'
+                  f"document.querySelector('.video').innerHTML='<img src=\"capa.webp\" alt=\"\"><div class=\"aviso\">▶ O vídeo estreia hoje, às 18h, no canal Conta Essa, Ricardo.</div>'</script>")
     elif p['yt']:
         video = f'<div class="video"><img src="capa.webp" alt="{e(p["h1"])}"><div class="aviso">▶ O vídeo estreia em {pt_data(p["data"])}, às 18h, no canal Conta Essa, Ricardo.</div></div>'
     else:
